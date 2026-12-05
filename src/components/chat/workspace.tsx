@@ -102,7 +102,7 @@ export function Workspace({
   const queryClient = useQueryClient();
   async function newThread(): Promise<void> {
     if (user === null) {
-      await navigate({ to: "/" });
+      setAuthOpen(true);
       setMenuOpen(false);
       return;
     }

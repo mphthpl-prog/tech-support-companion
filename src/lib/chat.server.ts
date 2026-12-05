@@ -71,6 +71,7 @@ export async function handleChat(request: Request): Promise<Response> {
     .from("threads")
     .select("id, title")
     .eq("id", threadId)
+    .eq("user_id", userId)
     .maybeSingle();
   if (threadError !== null) {
     return jsonError(500, "Couldn't load this conversation.");
@@ -83,6 +84,7 @@ export async function handleChat(request: Request): Promise<Response> {
     .from("messages")
     .select("role, content")
     .eq("thread_id", threadId)
+    .eq("user_id", userId)
     .order("created_at", { ascending: true });
   if (historyError !== null) {
     return jsonError(500, "Couldn't load this conversation.");
@@ -96,10 +98,17 @@ export async function handleChat(request: Request): Promise<Response> {
   }
 
   if (thread.title === DEFAULT_THREAD_TITLE) {
-    await supabase
+    const { error: titleError } = await supabase
       .from("threads")
       .update({ title: titleFromMessage(text) })
-      .eq("id", threadId);
+      .eq("id", threadId)
+      .eq("user_id", userId);
+    if (titleError !== null) {
+      return jsonError(
+        500,
+        "Your message was saved, but the conversation title could not be updated.",
+      );
+    }
   }
 
   const input = [...history, { role: "user", content: text }].map((item): ResponsesInputItem => ({
@@ -109,11 +118,14 @@ export async function handleChat(request: Request): Promise<Response> {
 
   let stream;
   try {
-    stream = await streamResponse({
-      model: "openai/gpt-6-astra",
-      instructions: SYSTEM_PROMPT,
-      input,
-    });
+    stream = await streamResponse(
+      {
+        model: "openai/gpt-6-astra",
+        instructions: SYSTEM_PROMPT,
+        input,
+      },
+      { signal: request.signal },
+    );
   } catch (error) {
     return jsonError(502, describeGatewayError(error instanceof GatewayError ? error : null));
   }
@@ -124,6 +136,8 @@ export async function handleChat(request: Request): Promise<Response> {
   const body = new ReadableStream<Uint8Array>({
     async start(controller): Promise<void> {
       let answer = "";
+      let completed = false;
+      let failed = false;
       const send = (chunk: string): void => {
         if (clientOpen) {
           try {
@@ -135,17 +149,24 @@ export async function handleChat(request: Request): Promise<Response> {
       };
       try {
         for await (const event of gatewayStream) {
+          if (event.type === "response.completed") {
+            completed = true;
+          }
           if (event.type === "response.output_text.delta") {
             answer += event.delta;
             send(event.delta);
           }
         }
       } catch (error) {
+        failed = true;
         send(
           `${CHAT_ERROR_MARKER}${describeGatewayError(error instanceof GatewayError ? error : null)}`,
         );
       }
-      if (answer.length > 0) {
+      if (!completed && !failed) {
+        send(`${CHAT_ERROR_MARKER}The assistant did not finish its answer. Please try again.`);
+      }
+      if (completed && answer.length > 0) {
         const { error: saveError } = await supabase
           .from("messages")
           .insert({ thread_id: threadId, user_id: userId, role: "assistant", content: answer });
@@ -153,10 +174,14 @@ export async function handleChat(request: Request): Promise<Response> {
           send(`${CHAT_ERROR_MARKER}The answer couldn't be saved.`);
         }
       }
-      await supabase
+      const { error: updateError } = await supabase
         .from("threads")
         .update({ updated_at: new Date().toISOString() })
-        .eq("id", threadId);
+        .eq("id", threadId)
+        .eq("user_id", userId);
+      if (updateError !== null) {
+        send(`${CHAT_ERROR_MARKER}Couldn't update this conversation's saved time.`);
+      }
       if (clientOpen) {
         controller.close();
       }

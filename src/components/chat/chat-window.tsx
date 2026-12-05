@@ -51,6 +51,7 @@ export function ChatWindow({
         parts: [{ type: "text", text }],
       };
       const assistantId = crypto.randomUUID();
+      let succeeded = false;
       setMessages((previous) => [...previous, userMessage]);
       setDraft("");
       setError(null);
@@ -75,15 +76,14 @@ export function ChatWindow({
             });
           },
         });
+        succeeded = true;
         setStatus("ready");
       } catch (error_) {
         if (controller.signal.aborted) {
           setStatus("ready");
         } else {
           setError(
-            error_ instanceof Error
-              ? error_.message
-              : "Couldn't get an answer. Please try again.",
+            error_ instanceof Error ? error_.message : "Couldn't get an answer. Please try again.",
           );
           setStatus("error");
         }
@@ -92,7 +92,9 @@ export function ChatWindow({
         await queryClient.invalidateQueries({ queryKey: ["threads"] });
         try {
           const saved = await queryClient.fetchQuery(threadMessagesQueryOptions(threadId));
-          setMessages(saved);
+          if (succeeded || controller.signal.aborted) {
+            setMessages(saved);
+          }
         } catch {
           setError("Couldn't refresh the saved conversation. Please reload to check it.");
         }

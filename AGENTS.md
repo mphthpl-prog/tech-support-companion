@@ -57,3 +57,7 @@ them unused.
 
 - Create polymorphic Motion components from their declared element type and use MotionStyle for animated styles; this preserves type safety under exact optional property checking.
 - Load AI model declarations through named type imports/exports; this preserves module augmentation without unassigned or empty import blocks rejected by project linting.
+
+- Keep saved conversations in authenticated server functions and route each chat by its thread ID; this makes reloads restore the correct private history.
+- Use one root session subscriber and cancel/clear queries before signing out; this prevents cross-account cache leakage.
+- Adapt streamed text into UIMessage parts and save only completed answers; this prevents failed partial replies being treated as saved answers.

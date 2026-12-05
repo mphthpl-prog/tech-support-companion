@@ -1,5 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import type { UIMessage } from "ai";
+import { restoreMessages } from "./chat-messages";
 import { listThreads, getThreadMessages, addThread, removeThread } from "./threads.functions";
 
 export interface ThreadSummary {
@@ -16,11 +17,7 @@ function buildThreadMessagesQueryOptions(threadId: string) {
     queryKey: ["threads", threadId, "messages"],
     queryFn: async (): Promise<Array<UIMessage>> => {
       const rows = await getThreadMessages({ data: { threadId } });
-      return rows.map((row): UIMessage => ({
-        id: row.id,
-        role: row.role === "assistant" ? "assistant" : "user",
-        parts: [{ type: "text", text: row.content }],
-      }));
+      return restoreMessages(rows);
     },
   });
 }

@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { useState } from "react";
 import type { ReactElement, SubmitEvent } from "react";
 import { useNavigate } from "@tanstack/react-router";
@@ -69,8 +70,15 @@ export function AuthForm({ onSuccess }: { onSuccess: () => void }): ReactElement
     setError(null);
     setNotice(null);
     const data = new FormData(event.currentTarget);
-    const email = String(data.get("email") ?? "");
-    const password = String(data.get("password") ?? "");
+    const parsed = z
+      .object({ email: z.email(), password: z.string().min(1) })
+      .safeParse(Object.fromEntries(data));
+    if (!parsed.success) {
+      setError("Enter a valid email address and password.");
+      setBusy(false);
+      return;
+    }
+    const { email, password } = parsed.data;
     try {
       if (mode === "signup") {
         const result = await supabase.auth.signUp({

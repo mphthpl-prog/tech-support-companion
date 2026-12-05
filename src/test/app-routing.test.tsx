@@ -14,4 +14,13 @@ describe("App routing", () => {
 
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
   });
+  it("opens each conversation at its own protected page URL", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    const first = router.matchRoutes("/chat/11111111-1111-4111-8111-111111111111");
+    const second = router.matchRoutes("/chat/22222222-2222-4222-8222-222222222222");
+    expect(first.at(-1)?.params).toEqual({ threadId: "11111111-1111-4111-8111-111111111111" });
+    expect(second.at(-1)?.params).toEqual({ threadId: "22222222-2222-4222-8222-222222222222" });
+    expect(first.map((match) => match.routeId)).toContain("/_authenticated");
+    expect(first.at(-1)?.routeId).toBe("/_authenticated/chat/$threadId");
+  });
 });

@@ -21,7 +21,7 @@ export function SessionProvider({ children }: { children: ReactNode }): ReactEle
         setUser(data.user);
         setReady(true);
       }
-      return undefined;
+      return null;
     });
     const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === "INITIAL_SESSION") {

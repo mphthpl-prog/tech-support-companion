@@ -43,7 +43,7 @@ export function Composer({
             onChange(event.currentTarget.value);
           }}
           maxLength={8000}
-          disabled={busy}
+          autoFocus
         />
         <PromptInputFooter>
           <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
