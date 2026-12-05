@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import type { ResponsesInputItem } from "@lovable.dev/ai-gateway";
 import { GatewayError, streamResponse } from "@lovable.dev/ai-gateway";
 import { z } from "zod";
 import type { Database } from "@/integrations/supabase/types";
@@ -24,7 +25,7 @@ function jsonError(status: number, message: string): Response {
   return Response.json({ error: message }, { status });
 }
 
-function describeGatewayError(error: unknown): string {
+function describeGatewayError(error: GatewayError | null): string {
   if (error instanceof GatewayError) {
     if (error.httpStatus === 429) {
       return "The assistant is getting a lot of requests right now. Please try again in a moment.";
@@ -95,11 +96,14 @@ export async function handleChat(request: Request): Promise<Response> {
   }
 
   if (thread.title === DEFAULT_THREAD_TITLE) {
-    await supabase.from("threads").update({ title: titleFromMessage(text) }).eq("id", threadId);
+    await supabase
+      .from("threads")
+      .update({ title: titleFromMessage(text) })
+      .eq("id", threadId);
   }
 
-  const input = [...history, { role: "user", content: text }].map((item) => ({
-    role: item.role === "assistant" ? ("assistant" as const) : ("user" as const),
+  const input = [...history, { role: "user", content: text }].map((item): ResponsesInputItem => ({
+    role: item.role === "assistant" ? "assistant" : "user",
     content: item.content,
   }));
 
@@ -111,7 +115,7 @@ export async function handleChat(request: Request): Promise<Response> {
       input,
     });
   } catch (error) {
-    return jsonError(502, describeGatewayError(error));
+    return jsonError(502, describeGatewayError(error instanceof GatewayError ? error : null));
   }
   const gatewayStream = stream;
 
@@ -137,7 +141,9 @@ export async function handleChat(request: Request): Promise<Response> {
           }
         }
       } catch (error) {
-        send(`${CHAT_ERROR_MARKER}${describeGatewayError(error)}`);
+        send(
+          `${CHAT_ERROR_MARKER}${describeGatewayError(error instanceof GatewayError ? error : null)}`,
+        );
       }
       if (answer.length > 0) {
         const { error: saveError } = await supabase

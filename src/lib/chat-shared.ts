@@ -3,7 +3,7 @@ export const DEFAULT_THREAD_TITLE = "New conversation";
 
 export function titleFromMessage(text: string): string {
   const firstLine = text.trim().split("\n")[0] ?? "";
-  const clean = firstLine.replace(/\s+/g, " ").trim();
+  const clean = firstLine.replaceAll(/\s+/gu, " ").trim();
   if (clean.length === 0) {
     return DEFAULT_THREAD_TITLE;
   }

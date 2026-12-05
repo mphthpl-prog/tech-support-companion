@@ -52,3 +52,8 @@ belong to this project, so change one only when the user asks for a different
 standard. Only Oxlint loads `tools/oxlint/`, `@cloudflare/oxlint-config`,
 `@oxlint/plugins` and `oxlint-tsgolint`, so keep them even when a tool reports
 them unused.
+
+## Chat components
+
+- Create polymorphic Motion components from their declared element type and use MotionStyle for animated styles; this preserves type safety under exact optional property checking.
+- Load AI model declarations through named type imports/exports; this preserves module augmentation without unassigned or empty import blocks rejected by project linting.

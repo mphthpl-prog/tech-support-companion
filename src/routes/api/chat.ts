@@ -4,7 +4,7 @@ import { handleChat } from "@/lib/chat.server";
 export const Route = createFileRoute("/api/chat")({
   server: {
     handlers: {
-      POST: async ({ request }) => handleChat(request),
+      POST: ({ request }): Promise<Response> => handleChat(request),
     },
   },
 });

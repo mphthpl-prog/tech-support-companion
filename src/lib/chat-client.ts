@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { z } from "zod";
 import { splitStreamText } from "./chat-shared";
 
 export interface StreamChatOptions {
@@ -22,24 +23,22 @@ export async function streamChat(options: StreamChatOptions): Promise<void> {
   });
   if (!response.ok || response.body === null) {
     const payload: unknown = await response.json().catch(() => null);
-    const message =
-      payload !== null && typeof payload === "object" && "error" in payload && typeof payload.error === "string"
-        ? payload.error
-        : "The assistant couldn't answer just now. Please try again.";
+    const parsed = z.object({ error: z.string() }).safeParse(payload);
+    const message = parsed.success
+      ? parsed.data.error
+      : "The assistant couldn't answer just now. Please try again.";
     throw new Error(message);
   }
-  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
   let raw = "";
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) {
-      break;
-    }
-    raw += value;
-    const piece = splitStreamText(raw);
-    options.onText(piece.text);
-    if (piece.error !== null) {
-      throw new Error(piece.error);
-    }
-  }
+  const sink = new WritableStream<string>({
+    write(value): void {
+      raw += value;
+      const piece = splitStreamText(raw);
+      options.onText(piece.text);
+      if (piece.error !== null) {
+        throw new Error(piece.error);
+      }
+    },
+  });
+  await response.body.pipeThrough(new TextDecoderStream()).pipeTo(sink);
 }

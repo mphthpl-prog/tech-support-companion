@@ -17,7 +17,7 @@ export interface ThreadSummary {
 
 export const threadsQueryOptions = queryOptions({
   queryKey: ["threads"],
-  queryFn: async (): Promise<ThreadSummary[]> => {
+  queryFn: async (): Promise<Array<ThreadSummary>> => {
     const { data, error } = await supabase
       .from("threads")
       .select("id, title, updated_at")
@@ -29,10 +29,10 @@ export const threadsQueryOptions = queryOptions({
   },
 });
 
-export function threadMessagesQueryOptions(threadId: string) {
+function buildThreadMessagesQueryOptions(threadId: string) {
   return queryOptions({
     queryKey: ["threads", threadId, "messages"],
-    queryFn: async (): Promise<ChatMessage[]> => {
+    queryFn: async (): Promise<Array<ChatMessage>> => {
       const { data: thread, error: threadError } = await supabase
         .from("threads")
         .select("id")
@@ -75,4 +75,10 @@ export async function deleteThread(threadId: string): Promise<void> {
   if (error !== null) {
     throw new Error("Couldn't delete this conversation.");
   }
+}
+
+export function threadMessagesQueryOptions(
+  threadId: string,
+): ReturnType<typeof buildThreadMessagesQueryOptions> {
+  return buildThreadMessagesQueryOptions(threadId);
 }

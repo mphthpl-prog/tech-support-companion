@@ -1,1 +1,1 @@
-import type {} from "./generated/ai-gateway/models";
+export type { Model } from "./generated/ai-gateway/models";
