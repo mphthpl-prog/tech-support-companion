@@ -10,7 +10,7 @@ export const Route = createFileRoute("/auth")({
   head: () =>
     pageHead(
       "Sign in",
-      "Sign in to your Patchline account and continue your saved IT support conversations.",
+      "Sign in to your Mibe account and continue your saved IT support conversations.",
     ),
   component: AuthPage,
 });

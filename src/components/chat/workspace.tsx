@@ -266,7 +266,7 @@ export function Workspace({
         </header>
         {children}
         <footer className="workspace-bottom">
-          <span>PATCHLINE / IT SUPPORT</span>
+          <span>MIBE / IT SUPPORT</span>
           <span className="flex items-center gap-1.5">
             <span className="status-dot" />
             Ready when you are
@@ -275,7 +275,7 @@ export function Workspace({
       </div>
       <Dialog open={authOpen} onOpenChange={setAuthOpen}>
         <DialogContent className="max-w-[420px]">
-          <DialogTitle>Welcome to Patchline</DialogTitle>
+          <DialogTitle>Welcome to Mibe</DialogTitle>
           <DialogDescription>Your own space to get things working again.</DialogDescription>
           <AuthForm
             onSuccess={() => {

@@ -142,8 +142,8 @@ export function ChatWindow({
               <Message key={message.id} from={message.role} className="max-w-full">
                 {message.role === "assistant" && (
                   <div className="mb-1 flex items-center gap-2 text-xs font-semibold">
-                    <img alt="" src="/patchline-mark.svg" className="size-6" />
-                    Patchline
+                    <img alt="" src="/mibe-mark.svg" className="size-6" />
+                    Mibe
                   </div>
                 )}
                 <MessageContent
@@ -180,7 +180,7 @@ export function ChatWindow({
             ))}
             {status === "submitted" && (
               <div role="status" className="flex items-center gap-3">
-                <img alt="" src="/patchline-mark.svg" className="size-6" />
+                <img alt="" src="/mibe-mark.svg" className="size-6" />
                 <Shimmer>Thinking…</Shimmer>
               </div>
             )}
@@ -188,7 +188,7 @@ export function ChatWindow({
           <ConversationScrollButton />
           <ConversationDownload
             messages={messages}
-            filename="patchline-conversation.md"
+            filename="mibe-conversation.md"
             title="Download conversation"
             aria-label="Download conversation"
           />

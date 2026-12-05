@@ -155,7 +155,7 @@ export function AuthForm({ onSuccess }: { onSuccess: () => void }): ReactElement
             void social("lovable");
           }}
         >
-          <img src="/patchline-mark.svg" className="size-[18px]" alt="" />
+          <img src="/mibe-mark.svg" className="size-[18px]" alt="" />
           Continue with Lovable
         </Button>
       </div>

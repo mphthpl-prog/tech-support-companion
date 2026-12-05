@@ -9,7 +9,7 @@ export const Route = createFileRoute("/_authenticated/chat/$threadId")({
   head: () =>
     pageHead(
       "IT support conversation",
-      "Your private, saved IT support conversation with Patchline.",
+      "Your private, saved IT support conversation with Mibe.",
     ),
   loader: async ({ params, context }) => {
     await Promise.all([

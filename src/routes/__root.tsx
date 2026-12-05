@@ -84,10 +84,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Patchline" },
+      { title: "Mibe" },
       { name: "description", content: "IT support for computers, networks, and software." },
       { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Patchline" },
+      { property: "og:title", content: "Mibe" },
       { property: "og:description", content: "IT support for computers, networks, and software." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -98,7 +98,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "/patchline-mark.svg", type: "image/svg+xml" },
+      { rel: "icon", href: "/mibe-mark.svg", type: "image/svg+xml" },
       {
         rel: "stylesheet",
         href: "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap",

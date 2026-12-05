@@ -14,7 +14,7 @@ import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/compone
 export const Route = createFileRoute("/")({
   head: () =>
     pageHead(
-      "Patchline IT support",
+      "Mibe IT support",
       "Get step-by-step help with computers, networks, and software. Your IT support companion.",
     ),
   component: Index,
